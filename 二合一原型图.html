@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>扫雷任务后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", Arial, sans-serif;
+            font-size: 12px;
+        }
+        body {
+            padding: 10px;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background-color: #e0e0e0;
+            padding: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .form-section {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #fff;
+            border: 1px solid #ccc;
+        }
+        .section-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 8px;
+        }
+        label {
+            display: inline-block;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        input[type="text"], textarea {
+            padding: 3px;
+            border: 1px solid #ccc;
+            width: 300px;
+        }
+        textarea {
+            width: 500px;
+            height: 80px;
+            resize: vertical;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .double-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .multi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+        }
+        .list-box {
+            border: 1px solid #ccc;
+            height: 200px;
+            width: 250px;
+            overflow-y: auto;
+            position: relative;
+        }
+        .list-header {
+            background-color: #e0e0e0;
+            padding: 3px;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+        }
+        .search-input {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+        .btn {
+            padding: 5px 10px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: #fff;
+            border-color: #dc3545;
+        }
+        .btn-submit {
+            background-color: #007bff;
+            color: #fff;
+            border-color: #007bff;
+        }
+        .red-text {
+            color: #dc3545;
+        }
+        .small-text {
+            font-size: 11px;
+            color: #666;
+        }
+        .task-overview {
+            border: 1px solid #ccc;
+            padding: 5px;
+            height: 120px;
+            width: 500px;
+            margin-top: 5px;
+        }
+        .time-input {
+            width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部 -->
+    <div class="header">扫雷任务后台</div>
+
+    <!-- 创建新的任务 -->
+    <div class="form-section">
+        <div class="section-title">创建新的任务</div>
+        
+        <div class="form-group">
+            <label>任务名称</label>
+            <input type="text" placeholder="任务名称">
+        </div>
+        
+        <div class="form-group">
+            <label>任务标签</label>
+            <input type="text" placeholder="任务标签 (非必填)">
+        </div>
+        
+        <div class="form-group">
+            <label>任务说明</label>
+            <textarea placeholder=""></textarea>
+        </div>
+    </div>
+
+    <!-- 监控效果 -->
+    <div class="form-section">
+        <div class="section-title">监控效果</div>
+        <label><input type="radio" name="monitor-effect"> 禁用</label>
+        <label><input type="radio" name="monitor-effect"> 删除</label>
+        <label><input type="radio" name="monitor-effect"> 事前</label>
+        <label><input type="radio" name="monitor-effect"> 私密</label>
+        <label><input type="radio" name="monitor-effect"> 事后</label>
+        <label><input type="radio" name="monitor-effect"> 折叠</label>
+        <label><input type="radio" name="monitor-effect"> 禁回</label>
+    </div>
+
+    <!-- 产品类型 -->
+    <div class="form-section">
+        <div class="section-title">产品类型</div>
+        
+        <!-- 含文字的类型 -->
+        <div class="form-group">
+            <span class="red-text">含文字的类型</span>
+            <label><input type="checkbox"> 全选/不选</label>
+            <div class="grid-container">
+                <div>
+                    <p>常用选项 <label><input type="checkbox"> 全选/不选</label></p>
+                    <label><input type="checkbox"> 广播 (带索引)</label><br>
+                    <label><input type="checkbox"> 标题</label><br>
+                    <label><input type="checkbox"> 正文</label><br>
+                    <label><input type="checkbox"> 推荐 (推荐的站外的网址链接内容)</label><br>
+                    <label><input type="checkbox"> 广播回复 (带索引)</label>
+                </div>
+                <div>
+                    <label><input type="checkbox"> 小组话题 (带索引)</label><br>
+                    <label><input type="checkbox"> 标题</label><br>
+                    <label><input type="checkbox"> 正文</label><br>
+                    <label><input type="checkbox"> 小组话题回复 (带索引)</label><br>
+                    <label><input type="checkbox"> 读书短评 (带索引)</label>
+                </div>
+                <div>
+                    <p>不常用选项 <label><input type="checkbox"> 全选/不选</label></p>
+                    <label><input type="checkbox"> 视频</label>
+                    <label><input type="checkbox"> 舞台剧目</label><br>
+                    <label><input type="checkbox"> 推荐</label>
+                    <label><input type="checkbox"> 公告栏</label><br>
+                    <label><input type="checkbox"> URL条目</label>
+                    <label><input type="checkbox"> 红人</label><br>
+                    <label><input type="checkbox"> 投票</label>
+                    <label><input type="checkbox"> 作家</label><br>
+                    <label><input type="checkbox"> 读书笔记</label>
+                    <label><input type="checkbox"> 同城活动</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 含图片OCR的类型 -->
+        <div class="form-group">
+            <span class="red-text">含图片OCR的类型</span>
+            <label><input type="checkbox"> 全选/不选</label>
+            <div class="grid-container">
+                <div>
+                    <p>常用选项 <label><input type="checkbox"> 全选/不选</label></p>
+                    <label><input type="checkbox"> 广播 (带索引)</label><br>
+                    <label><input type="checkbox"> 标题</label><br>
+                    <label><input type="checkbox"> 正文</label><br>
+                    <label><input type="checkbox"> 广播回复 (带索引)</label>
+                </div>
+                <div>
+                    <label><input type="checkbox"> 小组话题 (带索引)</label><br>
+                    <label><input type="checkbox"> 标题</label><br>
+                    <label><input type="checkbox"> 正文</label><br>
+                    <label><input type="checkbox"> 小组话题回复 (带索引)</label>
+                </div>
+                <div>
+                    <p>不常用选项 <label><input type="checkbox"> 全选/不选</label></p>
+                    <label><input type="checkbox"> 领导笔记</label><br>
+                    <label><input type="checkbox"> 论坛讨论</label><br>
+                    <label><input type="checkbox"> 电影问答</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- 纯图选项 -->
+        <div class="form-group">
+            <span class="red-text">纯图选项</span><br>
+            <label><input type="checkbox"> 全选/不选</label><br>
+            <label><input type="checkbox"> 条目封面</label><br>
+            <label><input type="checkbox"> 相册</label><br>
+            <label><input type="checkbox"> 表情包</label><br>
+            <label><input type="checkbox"> 背景</label>
+        </div>
+    </div>
+
+    <!-- 审核对象 -->
+    <div class="form-section">
+        <div class="section-title">审核对象</div>
+        
+        <div class="form-group">
+            <label><input type="checkbox" checked> 监控对象1：全部 (针对全站所有ugc)</label><br>
+            <label>监控对象2：种子</label>
+            <label><input type="checkbox"> 是否需要同时匹配所有监控对象(交集)</label>
+            
+            <div class="double-grid">
+                <div class="list-box">
+                    <div class="list-header">可选项 (417/417)</div>
+                    <input type="text" class="search-input" placeholder="请输入关键字">
+                    <div>
+                        <label><input type="checkbox"> 种子用户</label>
+                        <div style="padding-left: 20px;">
+                            <label><input type="checkbox"> 涉日账号</label><br>
+                            <label><input type="checkbox"> 处罚账号</label>
+                        </div>
+                        <label><input type="checkbox"> 种子小组</label><br>
+                        <label><input type="checkbox"> 种子条目</label>
+                    </div>
+                </div>
+                <div class="list-box">
+                    <div class="list-header">已选项 (0)</div>
+                    <div style="padding: 5px;">
+                        <div>清理</div>
+                        <input type="text" class="search-input" placeholder="请输入关键字">
+                        <div class="small-text">请选择左侧数据</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label><input type="checkbox"> 监控对象3：手写特定对象</label>
+            
+            <div class="grid-container">
+                <div class="list-box">
+                    <div class="list-header">指定用户</div>
+                    <div class="small-text">请填写指定id,目前限制最多100个</div>
+                </div>
+                <div class="list-box">
+                    <div class="list-header">指定小组</div>
+                    <div class="small-text">请填写指定id,目前限制最多100个</div>
+                </div>
+                <div class="list-box">
+                    <div class="list-header">指定话题</div>
+                    <div class="small-text">请填写指定id,目前限制最多100个</div>
+                </div>
+                <div class="list-box">
+                    <div class="list-header">指定条目</div>
+                    <div class="small-text">请填写指定id,目前限制最多100个</div>
+                </div>
+                <div class="list-box">
+                    <div class="list-header">指定搜索词</div>
+                    <div class="small-text">请填写指定id,目前限制最多100个</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 审核依据 -->
+    <div class="form-section">
+        <div class="section-title">审核依据</div>
+        
+        <div class="form-group">
+            <label><input type="radio" name="audit-basis" checked> 不使用关键词</label><br>
+            <label><input type="radio" name="audit-basis"> 引用关键词</label>
+            
+            <div>
+                <label>关键词宽泛标签</label>
+                <label>关键词具体标签</label>
+                <div class="double-grid">
+                    <div class="list-box">
+                        <div class="list-header">可选项 (41/41)</div>
+                        <input type="text" class="search-input" placeholder="请输入关键字">
+                        <div>
+                            <label><input type="checkbox"> 色情</label><br>
+                            <label><input type="checkbox"> 低俗</label><br>
+                            <label><input type="checkbox"> 政治</label><br>
+                            <label><input type="checkbox"> 领导人</label><br>
+                            <label><input type="checkbox"> 社会民生</label><br>
+                            <label><input type="checkbox"> 谣言</label>
+                        </div>
+                    </div>
+                    <div class="list-box">
+                        <div class="list-header">可选项 (17/17)</div>
+                        <input type="text" class="search-input" placeholder="请输入关键字">
+                        <div>
+                            <label><input type="checkbox"> 色情</label><br>
+                            <label><input type="checkbox"> 低俗</label><br>
+                            <label><input type="checkbox"> 政治</label><br>
+                            <label><input type="checkbox"> 领导人</label><br>
+                            <label><input type="checkbox"> 社会民生</label><br>
+                            <label><input type="checkbox"> 谣言</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><input type="radio" name="audit-basis"> AI模型策略</label>
+                <div class="list-box" style="width: 250px;">
+                    <div class="list-header">可选项 (7/7)</div>
+                    <input type="text" class="search-input" placeholder="请输入关键字">
+                    <div>
+                        <label><input type="checkbox"> 色情模型</label><br>
+                        <label><input type="checkbox"> 六四模型</label><br>
+                        <label><input type="checkbox"> 翻墙模型</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数据后台 -->
+    <div class="form-section">
+        <div class="section-title">数据后台</div>
+        
+        <div class="double-grid">
+            <div>
+                <label>文字审核后台</label>
+                <div class="list-box">
+                    <div class="list-header">可选项 (14)</div>
+                    <input type="text" class="search-input" placeholder="请输入关键字">
+                    <div>
+                        <label><input type="checkbox"> 文字事后审核</label><br>
+                        <label><input type="checkbox"> 种子对象文字事后审核</label><br>
+                        <label><input type="checkbox"> 文字扫表事后审核</label><br>
+                        <label><input type="checkbox"> 文字事后审核预留壳1</label><br>
+                        <label><input type="checkbox"> 文字事后审核预留壳2</label><br>
+                        <label><input type="checkbox"> 文字事后审核预留壳3</label><br>
+                        <label><input type="checkbox"> 文字事后审核预留壳4</label><br>
+                        <label><input type="checkbox"> 文字事后审核预留壳5</label>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label>图片OCR审核后台</label>
+                <div class="list-box">
+                    <div class="list-header">可选项 (14)</div>
+                    <input type="text" class="search-input" placeholder="请输入关键字">
+                    <div>
+                        <label><input type="checkbox"> 图片OCR事后审核</label><br>
+                        <label><input type="checkbox"> 种子对象图片OCR事后审核</label><br>
+                        <label><input type="checkbox"> 图片OCR禁回审核</label><br>
+                        <label><input type="checkbox"> 图片OCR折叠审核</label><br>
+                        <label><input type="checkbox"> 图片OCR禁用（删除）</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>纯图后台</label>
+            <div class="list-box" style="width: 250px;">
+                <div class="list-header">可选项 (14)</div>
+                <input type="text" class="search-input" placeholder="请输入关键字">
+                <div>
+                    <label><input type="checkbox"> 大头像审核后台</label><br>
+                    <label><input type="checkbox"> 剧照审核</label><br>
+                    <label><input type="checkbox"> 相册审核</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 选择过滤条件 -->
+    <div class="form-section">
+        <div class="section-title">选择过滤条件</div>
+        <label><input type="checkbox" checked> 扫描数据进acheron (开启后数据站内不可搜索、不进推荐)</label><br>
+        <label><input type="checkbox"> 只进条目页展示短评</label><br>
+        <label><input type="checkbox"> 只进条目页展示话题</label><br>
+        <label><input type="checkbox"> 是否允许在一定时间内重复操作数据(一小时)</label>
+    </div>
+
+    <!-- 任务概览 -->
+    <div class="form-section">
+        <div class="section-title">任务概览</div>
+        <div class="task-overview">
+            任务名:<br>
+            任务标签:<br>
+            产品类型:<br>
+            审核对象:<br>
+            审核依据:<br>
+            监控效果:<br>
+            数据后台:<br>
+        </div>
+    </div>
+
+    <!-- 裂变数据后台 -->
+    <div class="form-section">
+        <div class="section-title">裂变数据后台</div>
+        <div class="double-grid">
+            <div>
+                <input type="text" value="裂变任务1">
+                <label>选择后台</label>
+                <select>
+                    <option>事前裂变数据壳</option>
+                </select>
+            </div>
+            <div>
+                <input type="text" value="裂变任务2">
+                <label>选择后台</label>
+                <select>
+                    <option>图片事前审核 (分类版)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- 时间选择和提交按钮 -->
+    <div class="form-section">
+        <div class="form-group">
+            <label>开始时间</label>
+            <input type="text" class="time-input" placeholder="/ /">
+            <input type="date">
+            <label style="margin-left: 50px;">结束时间</label>
+            <input type="text" class="time-input" placeholder="/ /">
+            <input type="date">
+        </div>
+        
+        <div style="margin-top: 10px;">
+            <button class="btn btn-danger">终止审核任务(保留数据)</button>
+            <button class="btn btn-danger">终止审核任务(释放数据)</button>
+            <button class="btn btn-submit">提交</button>
+        </div>
+    </div>
+</body>
+</html>
